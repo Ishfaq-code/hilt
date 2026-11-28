@@ -39,7 +39,7 @@ export default function EventsPage() {
       >
         {entries.map((entry) => (
           <li key={entry.club._id + ':' + entry.event._id}>
-            <DiscoverEventCard entry={entry} layout="card" />
+            <DiscoverEventCard entry={entry} />
           </li>
         ))}
       </ul>

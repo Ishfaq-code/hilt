@@ -23,13 +23,7 @@ type Entry = {
 
 type Participation = { rsvped: boolean }
 
-export function DiscoverEventCard({
-  entry,
-  layout = 'row',
-}: {
-  entry: Entry
-  layout?: 'row' | 'card'
-}) {
+export function DiscoverEventCard({ entry }: { entry: Entry }) {
   const { toast } = useToast()
   const openLogin = useAuthPage()
   const token = useAuthToken()
@@ -108,149 +102,114 @@ export function DiscoverEventCard({
 
   const rsvped =
     participation?.token === token ? participation.rsvped : undefined
-  const vertical = layout === 'card'
   const preview = new URLSearchParams(location.search)
   preview.set('club', club._id)
   preview.set('event', event._id)
 
   return (
-    <article
-      className={
-        panelClass +
-        (vertical ? ' flex h-full flex-col overflow-hidden' : ' p-3')
-      }
-    >
-      <div
-        className={
-          vertical
-            ? 'flex flex-1 flex-col'
-            : 'grid grid-cols-[3.5rem_minmax(0,1fr)] items-center gap-x-3 gap-y-2 sm:grid-cols-[6.5rem_minmax(0,1fr)_auto]'
-        }
-      >
-        <div
+    <article className={panelClass + ' flex h-full flex-col overflow-hidden'}>
+      <div className="relative grid h-28 shrink-0 place-items-center overflow-hidden bg-paper">
+        {imageSource ? (
+          <EventBanner src={imageSource} className="h-full w-full" />
+        ) : (
+          <OrganizationAvatar
+            organization={club}
+            className="size-10 text-xs sm:size-12"
+          />
+        )}
+        <button
+          type="button"
+          aria-label="Share event"
+          title="Share event"
           className={
-            'relative grid place-items-center overflow-hidden bg-paper ' +
-            (vertical ? 'h-28 shrink-0' : 'aspect-[4/3] rounded-md')
+            secondaryClass + ' absolute top-2.5 right-2.5 size-10 p-0!'
           }
+          onClick={() => void share()}
         >
-          {imageSource ? (
-            <EventBanner src={imageSource} className="h-full w-full" />
-          ) : (
-            <OrganizationAvatar
-              organization={club}
-              className="size-10 text-xs sm:size-12"
-            />
-          )}
-          <div
-            aria-hidden="true"
-            className={
-              'absolute grid min-w-11 justify-items-center rounded-md border border-line bg-white px-2 py-1 shadow-sm ' +
-              (vertical
-                ? 'top-2.5 left-2.5'
-                : 'inset-y-1 left-1 content-center')
-            }
-          >
-            <span className="text-[10px] font-bold tracking-wider text-accent uppercase">
-              {start.toLocaleDateString(undefined, { month: 'short' })}
-            </span>
-            <span className="text-2xl leading-7 font-semibold tabular-nums">
-              {start.getDate()}
-            </span>
-          </div>
-        </div>
+          <Icon name="share" />
+        </button>
+      </div>
 
-        <div className={'min-w-0' + (vertical ? ' flex-1 px-4 pt-3' : '')}>
-          <p className="line-clamp-1 text-xs text-muted">{club.name}</p>
-          <h3 className="mt-0.5 font-semibold leading-snug text-ink">
-            <Link
-              to={{ search: '?' + preview }}
-              aria-haspopup="dialog"
-              className="hover:text-accent hover:underline"
-            >
-              {event.name}
-            </Link>
-          </h3>
-          {event.tags.length > 0 && (
-            <p className="mt-1 text-[11px] font-medium text-accent">
-              {event.tags.slice(0, 2).join(' · ')}
-            </p>
-          )}
-          {isNativeApp && event.description && (
-            <p className="mt-1 text-xs leading-relaxed whitespace-pre-wrap wrap-anywhere text-muted">
-              {event.description}
-            </p>
-          )}
-          <div
-            className={
-              'mt-1 flex gap-x-3 gap-y-0.5 text-xs text-muted ' +
-              (vertical ? 'flex-col' : 'flex-wrap')
-            }
+      <div className="min-w-0 flex-1 px-3 pt-3">
+        <p className="text-xs font-semibold text-accent">{club.name}</p>
+        <h3 className="mt-0.5 font-semibold leading-snug text-ink">
+          <Link
+            to={{ search: '?' + preview }}
+            aria-haspopup="dialog"
+            className="hover:text-accent hover:underline"
           >
-            <time dateTime={event.startDatetime}>
-              {start.toLocaleDateString(undefined, {
-                weekday: 'short',
-                month: 'short',
-                day: 'numeric',
-              })}{' '}
-              @{' '}
-              {start.toLocaleTimeString([], {
-                hour: 'numeric',
-                minute: '2-digit',
-              })}
-            </time>
-            {event.place && <span className="line-clamp-1">{event.place}</span>}
-            <span>{entry.rsvpCount} going</span>
-          </div>
-        </div>
-
-        <div
-          className={
-            'flex items-center justify-end gap-2 ' +
-            (vertical ? 'px-4 pt-3 pb-4' : 'col-span-full sm:col-span-1')
-          }
-        >
-          {hasStarted ? (
-            <button type="button" className={secondaryClass} disabled>
-              {rsvped && <Icon name="check" size={16} />}
-              {rsvped ? 'Going' : 'RSVP closed'}
-            </button>
-          ) : token ? (
-            <RsvpButton
-              going={rsvped}
-              disabled={busy}
-              onClick={() => void rsvp(!rsvped)}
-            />
-          ) : (
-            <button
-              type="button"
-              className={buttonClass}
-              onClick={() =>
-                openLogin({
-                  from: location.pathname + '?' + preview + location.hash,
-                })
-              }
-            >
-              Log in to RSVP
-            </button>
-          )}
-          <button
-            type="button"
-            aria-label="Share event"
-            title="Share event"
-            className={secondaryClass + ' size-10 shrink-0 p-0!'}
-            onClick={() => void share()}
+            {event.name}
+          </Link>
+        </h3>
+        {event.tags.length > 0 && (
+          <p className="mt-1 text-[11px] font-medium text-accent">
+            {event.tags.slice(0, 2).join(' · ')}
+          </p>
+        )}
+        {isNativeApp && event.description && (
+          <p className="mt-1 text-xs leading-relaxed whitespace-pre-wrap wrap-anywhere text-muted">
+            {event.description}
+          </p>
+        )}
+        <div className="mt-1 flex flex-col gap-y-1.5 text-xs text-muted">
+          <time
+            dateTime={event.startDatetime}
+            className="flex items-start gap-1.5"
           >
-            <Icon name="share" />
-          </button>
+            <Icon name="calendar" size={14} />
+            {start.toLocaleDateString(undefined, {
+              weekday: 'short',
+              month: 'short',
+              day: 'numeric',
+            })}{' '}
+            @{' '}
+            {start.toLocaleTimeString([], {
+              hour: 'numeric',
+              minute: '2-digit',
+            })}
+          </time>
+          {event.place && (
+            <span className="flex items-start gap-1.5">
+              <Icon name="pin" size={14} />
+              {event.place}
+            </span>
+          )}
         </div>
       </div>
+
+      <div className="flex flex-wrap items-center justify-end gap-1.5 px-3 pt-3 pb-4">
+        <span className="mr-auto inline-flex items-center gap-1.5 text-xs text-muted">
+          <Icon name="people" size={14} />
+          {entry.rsvpCount} going
+        </span>
+        {hasStarted ? (
+          <button type="button" className={secondaryClass} disabled>
+            {rsvped && <Icon name="check" size={16} />}
+            {rsvped ? 'Going' : 'RSVP closed'}
+          </button>
+        ) : token ? (
+          <RsvpButton
+            going={rsvped}
+            disabled={busy}
+            onClick={() => void rsvp(!rsvped)}
+          />
+        ) : (
+          <button
+            type="button"
+            className={buttonClass + ' max-[359px]:px-3'}
+            onClick={() =>
+              openLogin({
+                from: location.pathname + '?' + preview + location.hash,
+              })
+            }
+          >
+            Log in to RSVP
+          </button>
+        )}
+      </div>
+
       {error && (
-        <p
-          role="alert"
-          className={
-            'mt-2 text-sm text-red-700' + (vertical ? 'px-4 pb-4' : '')
-          }
-        >
+        <p role="alert" className="mt-2 px-3 pb-4 text-sm text-red-700">
           {error}
         </p>
       )}
