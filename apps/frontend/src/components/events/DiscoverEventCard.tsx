@@ -4,7 +4,9 @@ import { useAuthPage } from '../../hooks/useAuthPage'
 import { useAuthToken } from '../../hooks/useAuthToken'
 import { useToast } from '../../hooks/useToast'
 import { api } from '../../lib/api'
+import { shareCanceled, shareLink } from '../../lib/deviceShare'
 import { eventApi, eventPath, rsvpChangedEvent } from '../../lib/events'
+import { isNativeApp, publicUrl } from '../../lib/platform'
 import type { Organization } from '../../types'
 import type { ManagedEvent } from '../../types/management'
 import { Icon } from '../ui/Icon'
@@ -45,7 +47,7 @@ export function DiscoverEventCard({
     event.banner ||
     club.assets?.find((asset) => /logo|icon/i.test(asset.type))?.link
   const endpoint = eventApi(club._id, event._id)
-  const url = new URL(eventPath(club._id, event._id), window.location.origin)
+  const url = publicUrl(eventPath(club._id, event._id)).href
   const start = new Date(event.startDatetime)
   const hasStarted = now >= start.getTime()
 
@@ -77,14 +79,10 @@ export function DiscoverEventCard({
   async function share() {
     setError('')
     try {
-      if (navigator.share) {
-        await navigator.share({ url: url.href, title: event.name })
-      } else {
-        await navigator.clipboard.writeText(url.href)
-        toast({ title: 'Link copied' })
-      }
+      const result = await shareLink(url, event.name)
+      if (result === 'copied') toast({ title: 'Link copied' })
     } catch (cause) {
-      if (cause instanceof DOMException && cause.name === 'AbortError') return
+      if (shareCanceled(cause)) return
       setError('Couldn’t share this event.')
     }
   }
@@ -108,8 +106,8 @@ export function DiscoverEventCard({
     }
   }
 
-  const rsvped = participation?.token === token && participation.rsvped
-  const participationLoaded = participation?.token === token
+  const rsvped =
+    participation?.token === token ? participation.rsvped : undefined
   const vertical = layout === 'card'
   const preview = new URLSearchParams(location.search)
   preview.set('club', club._id)
@@ -177,6 +175,11 @@ export function DiscoverEventCard({
               {event.tags.slice(0, 2).join(' · ')}
             </p>
           )}
+          {isNativeApp && event.description && (
+            <p className="mt-1 text-xs leading-relaxed whitespace-pre-wrap wrap-anywhere text-muted">
+              {event.description}
+            </p>
+          )}
           <div
             className={
               'mt-1 flex gap-x-3 gap-y-0.5 text-xs text-muted ' +
@@ -213,8 +216,8 @@ export function DiscoverEventCard({
             </button>
           ) : token ? (
             <RsvpButton
-              going={Boolean(rsvped)}
-              disabled={busy || !participationLoaded}
+              going={rsvped}
+              disabled={busy}
               onClick={() => void rsvp(!rsvped)}
             />
           ) : (

@@ -1,12 +1,22 @@
 import { useEffect, useState } from 'react'
-import { Navigate, useLocation, useSearchParams } from 'react-router-dom'
+import {
+  Link,
+  Navigate,
+  useLocation,
+  useNavigate,
+  useSearchParams,
+} from 'react-router-dom'
 import { EventCalendar } from '../components/events/EventCalendar'
+import { JoinedClubList } from '../components/organizations/JoinedClubList'
 import { JoinedOrganizationDetails } from '../components/organizations/JoinedOrganizationDetails'
 import { ClubNavigation } from '../components/organizations/ClubNavigation'
+import { Icon } from '../components/ui/Icon'
+import { secondaryClass } from '../components/ui/styles'
 import { useAuthToken } from '../hooks/useAuthToken'
 import { useToast } from '../hooks/useToast'
 import { api } from '../lib/api'
 import { authEntry } from '../lib/authFlow'
+import { isNativeApp } from '../lib/platform'
 import type { Organization } from '../types'
 import type { Membership as ClubMembership } from '../types/management'
 
@@ -16,6 +26,7 @@ type Membership = Omit<ClubMembership, 'organizationId'> & {
 
 export default function MyOrganizationsPage() {
   const location = useLocation()
+  const navigate = useNavigate()
   const token = useAuthToken()
   const { toast } = useToast()
   const [params, setParams] = useSearchParams()
@@ -65,7 +76,10 @@ export default function MyOrganizationsPage() {
     const next = new URLSearchParams(params)
     if (tab === 'Events') next.set('tab', 'events')
     else next.delete('tab')
-    setParams(next)
+    setParams(
+      next,
+      isNativeApp ? { replace: true, state: location.state } : undefined,
+    )
   }
 
   async function leaveClub(membershipId: string, club: Organization) {
@@ -93,11 +107,20 @@ export default function MyOrganizationsPage() {
     }
   }
 
-  return (
-    <div className="mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)] gap-4 px-4 pt-9 sm:px-8 sm:pt-13 md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]">
-      <h1 className="self-center text-3xl font-semibold tracking-tight sm:text-5xl md:col-span-full md:mb-2">
-        My clubs
-      </h1>
+  function selectClub(id: string) {
+    setParams(
+      { club: id },
+      isNativeApp ? { state: { fromClubList: true } } : undefined,
+    )
+  }
+
+  function backToClubs() {
+    if (location.state?.fromClubList) navigate(-1)
+    else setParams({}, { replace: true })
+  }
+
+  const status = (
+    <>
       {loading && (
         <p role="status" className="col-span-full text-sm text-muted">
           Loading your clubs…
@@ -108,6 +131,69 @@ export default function MyOrganizationsPage() {
           {error}
         </p>
       )}
+    </>
+  )
+  const details = selected && (
+    <JoinedOrganizationDetails
+      key={selected._id}
+      selected={selected}
+      tab={tab}
+      setTab={selectTab}
+      leaving={leaving}
+      onLeave={() => void leaveClub(selected.membershipId, selected)}
+    />
+  )
+
+  if (isNativeApp) {
+    const calendar = params.get('view') === 'calendar'
+    const drillDown = Boolean(selected) || calendar
+    return (
+      <section className="mx-auto max-w-3xl space-y-4 px-4 pt-5">
+        {drillDown ? (
+          <button
+            type="button"
+            aria-label="Back to my clubs"
+            onClick={backToClubs}
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-accent"
+          >
+            <Icon name="back" size={18} />
+            My clubs
+          </button>
+        ) : (
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <h1 className="text-3xl font-semibold tracking-tight">My clubs</h1>
+            <Link
+              to="?view=calendar"
+              state={{ fromClubList: true }}
+              className={secondaryClass + ' min-h-11'}
+            >
+              <Icon name="calendar" />
+              Calendar
+            </Link>
+          </div>
+        )}
+        {status}
+        {!loading &&
+          !error &&
+          (details ??
+            (calendar ? (
+              <EventCalendar scope="mine" />
+            ) : (
+              <JoinedClubList
+                organizations={organizations}
+                onSelect={selectClub}
+              />
+            )))}
+      </section>
+    )
+  }
+
+  return (
+    <div className="mx-auto grid max-w-6xl grid-cols-[auto_minmax(0,1fr)] gap-4 px-4 pt-9 sm:px-8 sm:pt-13 md:grid-cols-[12rem_minmax(0,1fr)] lg:grid-cols-[13rem_minmax(0,1fr)]">
+      <h1 className="self-center text-3xl font-semibold tracking-tight sm:text-5xl md:col-span-full md:mb-2">
+        My clubs
+      </h1>
+      {status}
       {!loading && !error && (
         <>
           <ClubNavigation
@@ -116,18 +202,7 @@ export default function MyOrganizationsPage() {
             onSelect={(id) => setParams(id ? { club: id } : {})}
           />
           <section className="col-span-full min-w-0 md:col-span-1">
-            {selected ? (
-              <JoinedOrganizationDetails
-                key={selected._id}
-                selected={selected}
-                tab={tab}
-                setTab={selectTab}
-                leaving={leaving}
-                onLeave={() => void leaveClub(selected.membershipId, selected)}
-              />
-            ) : (
-              <EventCalendar scope="mine" />
-            )}
+            {details ?? <EventCalendar scope="mine" />}
           </section>
         </>
       )}

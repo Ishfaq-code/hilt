@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import type { SubmitEvent } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { Icon } from '../components/ui/Icon'
 import {
   buttonClass,
   inputClass,
@@ -11,7 +12,8 @@ import { useAuthPage } from '../hooks/useAuthPage'
 import { useSiteSession } from '../hooks/useCurrentUser'
 import { useToast } from '../hooks/useToast'
 import { api } from '../lib/api'
-import { clearAuthSession } from '../lib/auth'
+import { signOut } from '../lib/auth'
+import { isNativeApp } from '../lib/platform'
 import type { AuthUser } from '../types'
 
 export default function AccountPage() {
@@ -20,6 +22,12 @@ export default function AccountPage() {
   const navigate = useNavigate()
   const { toast } = useToast()
   const [saving, setSaving] = useState<'profile' | 'password' | null>(null)
+  const clubTools =
+    user?.role === 'admin'
+      ? { to: '/admin', label: 'Administration' }
+      : user?.role === 'user'
+        ? { to: '/application', label: 'Club applications' }
+        : null
 
   async function save(
     section: NonNullable<typeof saving>,
@@ -71,9 +79,16 @@ export default function AccountPage() {
       form.reset()
   }
 
-  function signOut() {
-    clearAuthSession()
-    navigate('/', { replace: true })
+  async function logOut() {
+    try {
+      await signOut()
+      navigate(isNativeApp ? '/my-organizations' : '/', { replace: true })
+    } catch {
+      toast({
+        title: 'Couldn’t sign out. Please try again.',
+        variant: 'destructive',
+      })
+    }
   }
 
   return (
@@ -94,6 +109,18 @@ export default function AccountPage() {
         </p>
       ) : (
         <>
+          {isNativeApp && clubTools && (
+            <Link
+              to={clubTools.to}
+              className={
+                panelClass +
+                ' flex min-h-14 items-center justify-between gap-3 px-4 font-semibold hover:bg-paper'
+              }
+            >
+              {clubTools.label}
+              <Icon name="chevronRight" />
+            </Link>
+          )}
           <form
             className={panelClass + ' space-y-4 p-5'}
             onSubmit={saveProfile}
@@ -188,7 +215,11 @@ export default function AccountPage() {
       )}
       {token && (
         <div className="flex justify-end">
-          <button type="button" className={secondaryClass} onClick={signOut}>
+          <button
+            type="button"
+            className={secondaryClass}
+            onClick={() => void logOut()}
+          >
             Sign out
           </button>
         </div>

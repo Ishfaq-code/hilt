@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
 import type { SubmitEvent } from 'react'
+import { api } from '../../lib/api'
 import { saveAuthSession } from '../../lib/auth'
 import type { AuthIntent, AuthMode } from '../../lib/authFlow'
 import { clubPreviewPath, joinClub } from '../../lib/clubs'
+import { isNativeApp } from '../../lib/platform'
 import type { ApiResponse } from '../../types'
 import { buttonClass, inputClass } from '../ui/styles'
 
@@ -11,16 +13,11 @@ async function request(
   body: Record<string, string>,
   signal: AbortSignal,
 ) {
-  const response = await fetch(`/api/auth/${endpoint}`, {
+  return api<ApiResponse>(`/api/auth/${endpoint}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(body),
+    body: JSON.stringify({ ...body, ...(isNativeApp && { mobile: true }) }),
     signal,
   })
-  const result = (await response.json()) as ApiResponse
-  if (!response.ok)
-    throw new Error(result.error || 'Something went wrong. Please try again.')
-  return result
 }
 
 export function AuthForm({
@@ -86,7 +83,7 @@ export function AuthForm({
       if (mode === 'login') {
         const result = await request('login', { email, password }, signal)
         if (signal.aborted) return
-        saveAuthSession(result)
+        await saveAuthSession(result)
         await finish(signal)
       } else {
         const result = await request(
@@ -121,7 +118,7 @@ export function AuthForm({
     try {
       const result = await request('verify-email', { email, code }, signal)
       if (signal.aborted) return
-      saveAuthSession(result)
+      await saveAuthSession(result)
       setMessage(
         `Welcome${result.firstName ? `, ${result.firstName}` : ''}! Your email is verified.`,
       )
