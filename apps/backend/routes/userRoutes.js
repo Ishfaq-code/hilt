@@ -87,7 +87,9 @@ router.patch('/me', requireAuth, async (req, res, next) => {
           'Password must be at least 8 characters and include at least one number and one special symbol.',
       })
     }
-    if (Object.hasOwn(updates, 'password')) {
+    const changingCredentials =
+      Object.hasOwn(updates, 'email') || Object.hasOwn(updates, 'password')
+    if (changingCredentials) {
       const account = await User.findById(req.user._id).select('+passwordHash')
       if (
         typeof updates.currentPassword !== 'string' ||
@@ -100,7 +102,7 @@ router.patch('/me', requireAuth, async (req, res, next) => {
         return res.status(400).json({ error: 'Current password is incorrect.' })
       }
     } else if (Object.hasOwn(updates, 'currentPassword')) {
-      return res.status(400).json({ error: 'Enter a new password.' })
+      return res.status(400).json({ error: 'Enter a new email or password.' })
     }
 
     if (Object.hasOwn(updates, 'firstName'))
@@ -111,6 +113,10 @@ router.patch('/me', requireAuth, async (req, res, next) => {
       req.user.email = updates.email.trim().toLowerCase()
     if (Object.hasOwn(updates, 'phoneNumber'))
       req.user.phoneNumber = updates.phoneNumber?.trim() || null
+    if (changingCredentials) {
+      req.user.set('passwordReset', undefined)
+      req.user.markModified('passwordReset')
+    }
     if (Object.hasOwn(updates, 'password')) {
       req.user.$inc('mobileSessionVersion', 1)
       req.user.passwordHash = await passwordService.hashPassword(

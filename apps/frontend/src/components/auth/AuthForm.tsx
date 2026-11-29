@@ -7,6 +7,7 @@ import { clubPreviewPath, joinClub } from '../../lib/clubs'
 import { isNativeApp } from '../../lib/platform'
 import type { ApiResponse } from '../../types'
 import { buttonClass, inputClass } from '../ui/styles'
+import { PasswordRecoveryForm } from './PasswordRecoveryForm'
 
 async function request(
   endpoint: string,
@@ -41,6 +42,7 @@ export function AuthForm({
   const [message, setMessage] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [recovering, setRecovering] = useState(false)
 
   useEffect(() => () => pending.current?.abort(), [])
 
@@ -142,6 +144,20 @@ export function AuthForm({
           : 'Create account'
   const textAction = 'text-sm font-medium text-accent hover:underline'
 
+  if (mode === 'login' && recovering) {
+    return (
+      <PasswordRecoveryForm
+        initialEmail={email}
+        onReturn={(address, reset) => {
+          setEmail(address)
+          setRecovering(false)
+          if (reset)
+            setMessage('Password reset. Log in with your new password.')
+        }}
+      />
+    )
+  }
+
   return (
     <section className="mx-auto max-w-lg px-4 py-10 sm:px-8">
       <div className="rounded-xl border border-line bg-white p-6 shadow-sm sm:p-8">
@@ -217,6 +233,23 @@ export function AuthForm({
                 </span>
               )}
             </label>
+            {mode === 'login' && (
+              <div className="text-right">
+                <button
+                  type="button"
+                  className={textAction}
+                  disabled={busy}
+                  onClick={() => {
+                    setError('')
+                    setMessage('')
+                    setPassword('')
+                    setRecovering(true)
+                  }}
+                >
+                  Forgot password?
+                </button>
+              </div>
+            )}
             <button
               className={buttonClass + ' w-full'}
               type="submit"

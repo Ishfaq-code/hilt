@@ -1,5 +1,10 @@
 const mongoose = require('mongoose')
 
+const passwordResetSchema = new mongoose.Schema(
+  { codeHash: String, requestedAt: Date, expiresAt: Date, attempts: Number },
+  { _id: false },
+)
+
 const userSchema = new mongoose.Schema(
   {
     firstName: {
@@ -31,6 +36,8 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
     mobileSessionVersion: { type: Number, default: 0 },
+    sessionVersion: { type: Number, default: 0 },
+    passwordReset: { type: passwordResetSchema, select: false },
     calendarSubscriptionId: {
       type: String,
       unique: true,

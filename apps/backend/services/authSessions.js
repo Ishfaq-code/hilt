@@ -19,7 +19,12 @@ function tokenExpiry() {
 
 function accessResponse(user, session) {
   const role = user.appRole
-  const claims = { sub: user.id, role, ...(session && { sid: session.id }) }
+  const claims = {
+    sub: user.id,
+    role,
+    version: user.sessionVersion,
+    ...(session && { sid: session.id }),
+  }
   const token = jwt.sign(claims, process.env.JWT_SECRET, { expiresIn: '1h' })
   return { firstName: user.firstName, lastName: user.lastName, role, token }
 }
@@ -74,7 +79,8 @@ async function authenticate(token) {
     return null
 
   const user = await User.findById(payload.sub)
-  if (!user || payload.sid === undefined) return user
+  if (!user || (payload.version ?? 0) !== user.sessionVersion) return null
+  if (payload.sid === undefined) return user
 
   const session = await MobileSession.exists({
     _id: payload.sid,

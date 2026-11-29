@@ -7,8 +7,10 @@ const emailService = require('../services/emailService')
 const { signIn, renewSession, revokeSession } = require('../services/authSessions')
 const crypto = require('node:crypto')
 const { rateLimit } = require('express-rate-limit')
+const passwordRecoveryRoutes = require('./passwordRecoveryRoutes')
 
 const router = express.Router()
+router.use(passwordRecoveryRoutes)
 const verificationLifetimeMs = 10 * 60 * 1000
 const maxVerificationAttempts = 5
 const verificationRequestLimit = rateLimit({
