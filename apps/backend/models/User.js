@@ -31,6 +31,12 @@ const userSchema = new mongoose.Schema(
       required: true,
     },
     mobileSessionVersion: { type: Number, default: 0 },
+    calendarSubscriptionId: {
+      type: String,
+      unique: true,
+      sparse: true,
+      select: false,
+    },
     passwordHash: {
       type: String,
       select: false,

@@ -4,11 +4,14 @@ const Rsvp = require('../models/EventRsvp')
 const Organization = require('../models/Organization')
 const optionalAuth = require('../middleware/optionalAuth')
 const { tagsFor, withEventTags } = require('../services/tags')
+const calendarSubscriptionRoutes = require('./calendarSubscriptionRoutes')
 
 const router = express.Router()
 const maxRange = 32 * 24 * 60 * 60 * 1000
 const defaultDiscoverPageSize = 5
 const allEventsPageSize = 10
+
+router.use(calendarSubscriptionRoutes)
 
 function readDate(value) {
   return typeof value === 'string' ? Date.parse(value) : NaN

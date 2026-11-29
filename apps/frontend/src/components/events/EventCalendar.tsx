@@ -8,6 +8,7 @@ import { ClubPreview } from '../organizations/ClubPreview'
 import { TagPicker } from '../ui/TagPicker'
 import { inputClass, panelClass } from '../ui/styles'
 import { CalendarMonth } from './CalendarMonth'
+import { CalendarSubscription } from './CalendarSubscription'
 import { EventBanner } from './EventBanner'
 import { EventDialog } from './EventDialog'
 import { dateKey, entriesByDay, eventKinds } from './calendarEntries'
@@ -164,15 +165,20 @@ export function EventCalendar({
           </button>
         )}
         {!discover && (
-          <select
-            aria-label="Calendar events"
-            className={inputClass + ' sm:w-auto'}
-            value={onlyRsvps ? 'rsvp' : 'all'}
-            onChange={(change) => setOnlyRsvps(change.target.value === 'rsvp')}
-          >
-            <option value="all">Joined clubs & RSVPs</option>
-            <option value="rsvp">My RSVPs</option>
-          </select>
+          <div className="flex flex-wrap items-center gap-2">
+            <select
+              aria-label="Calendar events"
+              className={inputClass + ' sm:w-auto'}
+              value={onlyRsvps ? 'rsvp' : 'all'}
+              onChange={(change) =>
+                setOnlyRsvps(change.target.value === 'rsvp')
+              }
+            >
+              <option value="all">Joined clubs & RSVPs</option>
+              <option value="rsvp">My RSVPs</option>
+            </select>
+            <CalendarSubscription />
+          </div>
         )}
       </div>
       {discover && (
