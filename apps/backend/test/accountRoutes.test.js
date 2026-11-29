@@ -81,5 +81,13 @@ test(
     )
     assert.equal((await login(oldPassword)).status, 401)
     assert.equal((await login(newPassword)).status, 200)
+
+    assert.equal((await patch({ email: 'new@example.edu' })).status, 400)
+    assert.equal(
+      (await fetch(profileUrl, { method: 'DELETE', headers })).status,
+      204,
+    )
+    assert.equal((await fetch(profileUrl, { headers })).status, 401)
+    assert.equal((await login(newPassword)).status, 401)
   },
 )

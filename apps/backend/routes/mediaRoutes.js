@@ -7,7 +7,7 @@ const Organization = require('../models/Organization')
 const optionalAuth = require('../middleware/optionalAuth')
 const { clubPermissions } = require('../services/clubAccess')
 const { mediaLink } = require('../services/media')
-const { getFile } = require('../services/s3Service')
+const s3Service = require('../services/s3Service')
 
 const router = express.Router()
 
@@ -16,7 +16,7 @@ function notFound(res) {
 }
 
 async function sendFile(res, key) {
-  const file = await getFile(key)
+  const file = await s3Service.getFile(key)
   if (!file) return notFound(res)
 
   res.set({

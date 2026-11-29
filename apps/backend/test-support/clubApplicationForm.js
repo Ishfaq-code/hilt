@@ -3,13 +3,17 @@ const pixel = Buffer.from(
   'base64',
 )
 
+function imageUpload() {
+  return new Blob([pixel], { type: 'image/png' })
+}
+
 function clubApplicationForm(details) {
   const form = new FormData()
-  const image = new Blob([pixel], { type: 'image/png' })
+  const image = imageUpload()
   form.set('details', JSON.stringify(details))
   form.set('icon', image, 'icon.png')
   form.set('banner', image, 'banner.png')
   return form
 }
 
-module.exports = { clubApplicationForm }
+module.exports = { clubApplicationForm, imageUpload }
