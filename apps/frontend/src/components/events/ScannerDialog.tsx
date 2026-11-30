@@ -97,7 +97,10 @@ export function QrScanner({
     return (
       <NativeQrScanner
         onScan={onScan}
-        onCancel={() => setNativeFallback(false)}
+        onCancel={() => {
+          setError('')
+          setNativeFallback(false)
+        }}
       />
     )
 
@@ -131,7 +134,7 @@ export function QrScanner({
           >
             Try again
           </button>
-          {isNativeApp && !screen && (
+          {isNativeApp && (
             <button
               type="button"
               className={secondaryClass + ' ml-2'}
