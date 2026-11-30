@@ -36,7 +36,7 @@ export function routeFromAppLink(value?: string) {
   if (!url || url.origin !== publicUrl('/').origin) return null
 
   if (
-    (url.pathname === '/' && url.searchParams.has('club')) ||
+    url.pathname === '/' ||
     url.pathname === '/scan' ||
     /^\/organizations\/[a-f\d]{24}$/i.test(url.pathname)
   ) {

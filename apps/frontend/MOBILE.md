@@ -30,7 +30,11 @@ The local sync enables HTTP for debug testing. Run the HTTPS sync again before p
 
 Shared event links and event QR links are ordinary HTTPS links. They open the web app when the device has no verified association with the native app. The native projects are configured for `hilt.paolini.dev` and use the package identifier `dev.paolini.hilt`.
 
-- **iOS.** Select the signing team in Xcode. Serve `/.well-known/apple-app-site-association` on the public web origin. Under `applinks.details`, use the app’s actual `<Team ID>.dev.paolini.hilt` identifier and match `/`, `/scan`, and `/organizations/*`.
-- **Android.** Serve `/.well-known/assetlinks.json` on the public web origin. Use the `delegate_permission/common.handle_all_urls` relation, package `dev.paolini.hilt`, and the SHA-256 fingerprint of the signing certificate used by the installed build.
+Set these variables when building the public website with `npm run build`. The build writes the configured files under `dist/.well-known/`.
+
+- **iOS.** Select the signing team in Xcode. Set `HILT_IOS_APP_LINK_APP_ID` to the signed app’s `application-identifier`, such as `<App ID prefix>.dev.paolini.hilt`.
+- **Android.** Set `HILT_ANDROID_APP_LINK_FINGERPRINTS` to the SHA-256 fingerprint of each certificate used to sign installed builds. Separate multiple colon-delimited fingerprints with commas. For Play App Signing, use the app signing certificate shown in Play Console.
+
+Serve both association files over HTTPS as `application/json` without redirects. Configure this content type explicitly for the extensionless iOS file. With an Android build installed, run `adb shell pm verify-app-links --re-verify dev.paolini.hilt` and check for `verified` in `adb shell pm get-app-links dev.paolini.hilt`.
 
 For a different public hostname, use the same hostname in the mobile environment, the iOS `HILT_WEB_HOST` build setting, and the Android `hiltWebHost` Gradle property. See the [Capacitor deep link guide](https://capacitorjs.com/docs/guides/deep-links) for the association file formats.

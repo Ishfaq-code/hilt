@@ -26,6 +26,7 @@ export default function CheckInPage({ mode }: { mode: 'qr' | 'scan' }) {
     <CheckInCodeDialog asPage={isNativeApp} onClose={close} />
   ) : (
     <EventScanDialog
+      key={location.search}
       asPage={isNativeApp}
       onClose={close}
       linkQuery={location.search}
