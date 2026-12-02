@@ -1,6 +1,10 @@
+import { lazy, Suspense } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import type { Organization } from '../../types'
-import { ClubPreview } from './ClubPreview'
+
+const ClubPreview = lazy(() =>
+  import('./ClubPreview').then(({ ClubPreview }) => ({ default: ClubPreview })),
+)
 
 export function BrowsePreviewFromUrl({ clubs }: { clubs: Organization[] }) {
   const [params, setParams] = useSearchParams()
@@ -15,13 +19,15 @@ export function BrowsePreviewFromUrl({ clubs }: { clubs: Organization[] }) {
   }
 
   return (
-    <ClubPreview
-      key={clubId}
-      clubId={clubId}
-      eventId={params.get('event')}
-      initialClub={clubs.find((club) => club._id === clubId)}
-      onClose={() => close(true)}
-      onOpenClub={() => close(false)}
-    />
+    <Suspense>
+      <ClubPreview
+        key={clubId}
+        clubId={clubId}
+        eventId={params.get('event')}
+        initialClub={clubs.find((club) => club._id === clubId)}
+        onClose={() => close(true)}
+        onOpenClub={() => close(false)}
+      />
+    </Suspense>
   )
 }

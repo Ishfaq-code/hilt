@@ -17,7 +17,11 @@ type Result = {
   eventTags: string[]
 }
 
-export function useEventDirectory(query: string, pageSize: 5 | 10) {
+export function useEventDirectory(
+  query: string,
+  pageSize: 5 | 10,
+  enabled = true,
+) {
   const [pagination, setPagination] = useState({ query, page: 1 })
   const [result, setResult] = useState<{ query: string; data: Result }>()
   const [error, setError] = useState<{ key: string; message: string }>()
@@ -30,6 +34,8 @@ export function useEventDirectory(query: string, pageSize: 5 | 10) {
   const loading = !message && current?.page !== page
 
   useEffect(() => {
+    if (!enabled) return
+
     const request = new AbortController()
     const params = new URLSearchParams(query)
     params.set('scope', 'discover')
@@ -62,7 +68,7 @@ export function useEventDirectory(query: string, pageSize: 5 | 10) {
       })
 
     return () => request.abort()
-  }, [query, page, pageSize, key])
+  }, [query, page, pageSize, key, enabled])
 
   useEffect(() => {
     if (loading || message || !current?.hasNext || !nextPage.current) return

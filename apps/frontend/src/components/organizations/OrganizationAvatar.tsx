@@ -30,6 +30,8 @@ export function OrganizationAvatar({
         <img
           src={mediaUrl(logo.link)}
           alt=""
+          decoding="async"
+          loading="lazy"
           className="size-full object-contain p-0.5"
         />
       ) : (

@@ -26,7 +26,7 @@ export default function HomePage() {
     .slice(0, 10)
 
   return (
-    <section className="mx-auto max-w-6xl px-4 pt-9 sm:px-8 sm:pt-13">
+    <section className="mx-auto min-h-dvh max-w-6xl px-4 pt-9 sm:px-8 sm:pt-13">
       <h1 className="max-w-4xl text-4xl font-semibold tracking-tight sm:text-5xl">
         Find clubs and events on campus.
       </h1>

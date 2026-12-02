@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
+import { Suspense, useLayoutEffect, useRef } from 'react'
 import { Link, Outlet, useLocation } from 'react-router-dom'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import { Icon } from '../ui/Icon'
@@ -46,7 +46,15 @@ export function NativeLayout() {
         ref={content}
         className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-y-contain pb-6"
       >
-        <Outlet context={session} />
+        <Suspense
+          fallback={
+            <p role="status" className="p-4">
+              Loading…
+            </p>
+          }
+        >
+          <Outlet context={session} />
+        </Suspense>
       </main>
       <nav
         aria-label="Primary navigation"

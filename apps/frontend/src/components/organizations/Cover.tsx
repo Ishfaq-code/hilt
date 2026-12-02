@@ -25,6 +25,8 @@ export function Cover({
       <img
         src={mediaUrl(banner.link)}
         alt=""
+        decoding="async"
+        loading={large ? 'eager' : 'lazy'}
         className={`block w-full object-cover ${large ? 'h-40 sm:h-48' : 'h-28'}`}
       />
     )

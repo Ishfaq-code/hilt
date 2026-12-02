@@ -1,19 +1,23 @@
+import { lazy } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { NativeLayout } from './components/layout/NativeLayout'
 import { SiteLayout } from './components/layout/SiteLayout'
 import { isNativeApp } from './lib/platform'
-import AccountPage from './pages/AccountPage'
-import AdminDashboardPage from './pages/AdminDashboardPage'
-import ApplicationPage from './pages/ApplicationPage'
-import AuthEntryPage from './pages/AuthEntryPage'
-import CheckInPage from './pages/CheckInPage'
-import ClubSearchPage from './pages/ClubSearchPage'
 import HomePage from './pages/HomePage'
-import EventsPage from './pages/EventsPage'
-import MyOrganizationsPage from './pages/MyOrganizationsPage'
-import OrganizationsPage from './pages/OrganizationsPage'
-import OrganizationManagePage from './pages/OrganizationManagePage'
-import ClubPreviewRedirect from './pages/ClubPreviewRedirect'
+
+const AccountPage = lazy(() => import('./pages/AccountPage'))
+const AdminDashboardPage = lazy(() => import('./pages/AdminDashboardPage'))
+const ApplicationPage = lazy(() => import('./pages/ApplicationPage'))
+const AuthEntryPage = lazy(() => import('./pages/AuthEntryPage'))
+const CheckInPage = lazy(() => import('./pages/CheckInPage'))
+const ClubSearchPage = lazy(() => import('./pages/ClubSearchPage'))
+const EventsPage = lazy(() => import('./pages/EventsPage'))
+const MyOrganizationsPage = lazy(() => import('./pages/MyOrganizationsPage'))
+const OrganizationsPage = lazy(() => import('./pages/OrganizationsPage'))
+const OrganizationManagePage = lazy(
+  () => import('./pages/OrganizationManagePage'),
+)
+const ClubPreviewRedirect = lazy(() => import('./pages/ClubPreviewRedirect'))
 
 function App() {
   return (

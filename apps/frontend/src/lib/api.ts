@@ -43,6 +43,13 @@ export async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
   const response = await request(path, init)
   if (response.status === 204) return undefined as T
 
+  if (!response.headers.get('Content-Type')?.includes('application/json')) {
+    throw new ApiError(
+      response.status,
+      'The server couldn’t complete your request. Please try again.',
+    )
+  }
+
   const result = (await response.json()) as T & { error?: string }
   if (!response.ok)
     throw new ApiError(

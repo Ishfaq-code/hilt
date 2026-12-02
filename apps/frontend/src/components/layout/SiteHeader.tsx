@@ -1,9 +1,18 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import type { AuthUser } from '../../types'
-import { CheckInCodeDialog } from '../events/CheckInCodeDialog'
-import { EventScanDialog } from '../events/EventScanDialog'
 import { Icon } from '../ui/Icon'
+
+const CheckInCodeDialog = lazy(() =>
+  import('../events/CheckInCodeDialog').then(({ CheckInCodeDialog }) => ({
+    default: CheckInCodeDialog,
+  })),
+)
+const EventScanDialog = lazy(() =>
+  import('../events/EventScanDialog').then(({ EventScanDialog }) => ({
+    default: EventScanDialog,
+  })),
+)
 
 function SiteHeader({
   user,
@@ -100,12 +109,14 @@ function SiteHeader({
           </Link>
         )}
       </div>
-      {user && checkInTool === 'qr' && (
-        <CheckInCodeDialog onClose={() => setCheckInTool(null)} />
-      )}
-      {user && checkInTool === 'scan' && (
-        <EventScanDialog onClose={() => setCheckInTool(null)} />
-      )}
+      <Suspense>
+        {user && checkInTool === 'qr' && (
+          <CheckInCodeDialog onClose={() => setCheckInTool(null)} />
+        )}
+        {user && checkInTool === 'scan' && (
+          <EventScanDialog onClose={() => setCheckInTool(null)} />
+        )}
+      </Suspense>
     </header>
   )
 }

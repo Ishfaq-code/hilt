@@ -1,3 +1,4 @@
+import { Suspense } from 'react'
 import { Outlet } from 'react-router-dom'
 import { useCurrentUser } from '../../hooks/useCurrentUser'
 import SiteFooter from './SiteFooter'
@@ -12,7 +13,15 @@ export function SiteLayout() {
     <div className="site-shell">
       <SiteHeader user={user} showApply={showApply} />
       <main className="site-content">
-        <Outlet context={session} />
+        <Suspense
+          fallback={
+            <p role="status" className="p-4">
+              Loading…
+            </p>
+          }
+        >
+          <Outlet context={session} />
+        </Suspense>
       </main>
       <SiteFooter showApply={showApply} />
     </div>
